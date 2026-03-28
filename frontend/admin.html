@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — LeadAPI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:  #0F172A;
+      --accent:   #2563EB;
+      --bg:       #F8FAFC;
+      --surface:  #FFFFFF;
+      --border:   #E2E8F0;
+      --border-hover: #CBD5E1;
+      --muted:    #64748B;
+      --subtle:   #94A3B8;
+      --radius:   12px;
+      --shadow:   0 1px 3px rgba(15,23,42,0.06), 0 4px 16px rgba(15,23,42,0.04);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========== TOPBAR ========== */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-logo {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topbar-logo svg { width: 18px; height: 18px; color: var(--accent); }
+
+    .topbar h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .topbar-right a {
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 7px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    .topbar-right a:hover { background: var(--bg); }
+
+    /* ========== CONTAINER ========== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 32px;
+    }
+
+    /* ========== STATS ROW ========== */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .stat-card .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+
+    /* ========== TOOLBAR ========== */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar select,
+    .toolbar input {
+      padding: 9px 14px;
+      font-size: 13px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--primary);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .toolbar select:focus,
+    .toolbar input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+
+    .toolbar select {
+      appearance: none;
+      padding-right: 34px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24' stroke='%2394A3B8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    .toolbar input { width: 220px; }
+    .toolbar input::placeholder { color: var(--subtle); }
+
+    .toolbar .spacer { flex: 1; }
+
+    .toolbar .count {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ========== TABLE ========== */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: left;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #F8FAFC; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+
+    .badge-hair       { background: #DBEAFE; color: #1D4ED8; }
+    .badge-dental     { background: #D1FAE5; color: #059669; }
+    .badge-aesthetic  { background: #EDE9FE; color: #7C3AED; }
+    .badge-eye        { background: #FEF3C7; color: #D97706; }
+    .badge-other      { background: #F1F5F9; color: #475569; }
+
+    .file-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .file-count svg { width: 14px; height: 14px; }
+
+    .text-muted { color: var(--muted); }
+    .text-sm { font-size: 13px; }
+    .truncate { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .empty-state {
+      padding: 60px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state svg { width: 40px; height: 40px; color: var(--subtle); margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    /* ========== MODAL ========== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(15,23,42,0.15);
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideIn 0.2s ease;
+    }
+
+    .modal-header {
+      padding: 24px 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 { font-size: 18px; font-weight: 600; }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--subtle);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      display: flex;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .modal-close:hover { color: var(--primary); background: var(--bg); }
+    .modal-close svg { width: 20px; height: 20px; }
+
+    .modal-body { padding: 20px 28px 28px; }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { color: var(--muted); font-weight: 500; }
+    .detail-value { color: var(--primary); text-align: right; max-width: 60%; }
+
+    .detail-files {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .detail-files h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .detail-file-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .detail-file-item:hover { background: #EFF6FF; }
+    .detail-file-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .detail-notes {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .container { padding: 20px 16px; }
+      .topbar { padding: 0 16px; }
+      .toolbar input { width: 160px; }
+    }
+
+    @media (max-width: 500px) {
+      .stats-row { grid-template-columns: 1fr; }
+    }
+
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/>
+        </svg>
+      </div>
+      <h1>LeadAPI Admin</h1>
+    </div>
+    <div class="topbar-right">
+      <a href="/">+ Yeni Lead</a>
+    </div>
+  </div>
+
+  <!-- CONTAINER -->
+  <div class="container">
+
+    <!-- STATS -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card"><div class="stat-label">Toplam Lead</div><div class="stat-value" id="statTotal">—</div></div>
+      <div class="stat-card"><div class="stat-label">Sac Ekimi</div><div class="stat-value" id="statHair">—</div></div>
+      <div class="stat-card"><div class="stat-label">Dis</div><div class="stat-value" id="statDental">—</div></div>
+      <div class="stat-card"><div class="stat-label">Estetik</div><div class="stat-value" id="statAesthetic">—</div></div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <select id="filterType">
+        <option value="">Tum Tipler</option>
+        <option value="hair">Sac Ekimi</option>
+        <option value="dental">Dis</option>
+        <option value="aesthetic">Estetik</option>
+        <option value="eye">Goz</option>
+        <option value="other">Diger</option>
+      </select>
+      <input type="text" id="searchInput" placeholder="Isim veya telefon ara...">
+      <div class="spacer"></div>
+      <div class="count" id="resultCount"></div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Ad Soyad</th>
+            <th>Telefon</th>
+            <th>Klinik Tipi</th>
+            <th>Dosya</th>
+            <th>Tarih</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="6" class="empty-state"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg><p>Yukleniyor...</p></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Lead Detay</h2>
+        <button class="modal-close" id="modalClose">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    var API = '/api/v1/leads';
+    var allLeads = [];
+
+    var tableBody   = document.getElementById('tableBody');
+    var filterType  = document.getElementById('filterType');
+    var searchInput = document.getElementById('searchInput');
+    var resultCount = document.getElementById('resultCount');
+    var modalOverlay = document.getElementById('modalOverlay');
+    var modalBody    = document.getElementById('modalBody');
+    var modalTitle   = document.getElementById('modalTitle');
+
+    var BADGE_MAP = {
+      hair: 'badge-hair',
+      dental: 'badge-dental',
+      aesthetic: 'badge-aesthetic',
+      eye: 'badge-eye',
+      other: 'badge-other'
+    };
+
+    var TYPE_LABELS = {
+      hair: 'Sac Ekimi',
+      dental: 'Dis',
+      aesthetic: 'Estetik',
+      eye: 'Goz',
+      other: 'Diger'
+    };
+
+    // ---- Load ----
+    function loadLeads() {
+      fetch(API + '?limit=100')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          allLeads = data;
+          updateStats();
+          renderTable();
+        });
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = allLeads.length;
+      document.getElementById('statHair').textContent = allLeads.filter(function (l) { return l.clinic_type === 'hair'; }).length;
+      document.getElementById('statDental').textContent = allLeads.filter(function (l) { return l.clinic_type === 'dental'; }).length;
+      document.getElementById('statAesthetic').textContent = allLeads.filter(function (l) { return l.clinic_type === 'aesthetic'; }).length;
+    }
+
+    // ---- Filter + Render ----
+    function getFiltered() {
+      var type = filterType.value;
+      var search = searchInput.value.toLowerCase().trim();
+
+      return allLeads.filter(function (l) {
+        if (type && l.clinic_type !== type) return false;
+        if (search) {
+          var haystack = (l.full_name + ' ' + l.phone).toLowerCase();
+          if (haystack.indexOf(search) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable() {
+      var filtered = getFiltered();
+      resultCount.textContent = filtered.length + ' kayit';
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="6" class="empty-state"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg><p>Sonuc bulunamadi</p></td></tr>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < filtered.length; i++) {
+        var l = filtered[i];
+        var badgeClass = BADGE_MAP[l.clinic_type] || 'badge-other';
+        var typeLabel = TYPE_LABELS[l.clinic_type] || l.clinic_type;
+        var fileCount = (l.file_urls && l.file_urls.length) || 0;
+        var date = new Date(l.created_at);
+        var dateStr = date.toLocaleDateString('tr-TR') + ' ' + date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+        html += '<tr style="cursor:pointer" data-id="' + l.id + '">';
+        html += '<td class="text-muted text-sm">' + l.id + '</td>';
+        html += '<td><strong>' + escapeHtml(l.full_name) + '</strong></td>';
+        html += '<td class="text-sm">' + escapeHtml(l.phone) + '</td>';
+        html += '<td><span class="badge ' + badgeClass + '">' + typeLabel + '</span></td>';
+        html += '<td>';
+        if (fileCount > 0) {
+          html += '<span class="file-count"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13"/></svg>' + fileCount + '</span>';
+        } else {
+          html += '<span class="text-muted text-sm">—</span>';
+        }
+        html += '</td>';
+        html += '<td class="text-muted text-sm">' + dateStr + '</td>';
+        html += '</tr>';
+      }
+      tableBody.innerHTML = html;
+
+      // Row click → detail
+      var rows = tableBody.querySelectorAll('tr[data-id]');
+      for (var j = 0; j < rows.length; j++) {
+        rows[j].addEventListener('click', function () {
+          var id = parseInt(this.getAttribute('data-id'));
+          openDetail(id);
+        });
+      }
+    }
+
+    // ---- Detail Modal ----
+    function openDetail(id) {
+      var lead = null;
+      for (var i = 0; i < allLeads.length; i++) {
+        if (allLeads[i].id === id) { lead = allLeads[i]; break; }
+      }
+      if (!lead) return;
+
+      var date = new Date(lead.created_at);
+      var dateStr = date.toLocaleDateString('tr-TR') + ' ' + date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      var typeLabel = TYPE_LABELS[lead.clinic_type] || lead.clinic_type;
+
+      var html = '';
+      html += '<div class="detail-row"><span class="detail-label">ID</span><span class="detail-value">#' + lead.id + '</span></div>';
+      html += '<div class="detail-row"><span class="detail-label">Ad Soyad</span><span class="detail-value">' + escapeHtml(lead.full_name) + '</span></div>';
+      html += '<div class="detail-row"><span class="detail-label">Telefon</span><span class="detail-value">' + escapeHtml(lead.phone) + '</span></div>';
+      html += '<div class="detail-row"><span class="detail-label">Klinik Tipi</span><span class="detail-value">' + typeLabel + '</span></div>';
+      html += '<div class="detail-row"><span class="detail-label">Klinik ID</span><span class="detail-value">' + escapeHtml(lead.clinic_id) + '</span></div>';
+      html += '<div class="detail-row"><span class="detail-label">Tarih</span><span class="detail-value">' + dateStr + '</span></div>';
+
+      if (lead.notes) {
+        html += '<div class="detail-notes">' + escapeHtml(lead.notes) + '</div>';
+      }
+
+      if (lead.file_urls && lead.file_urls.length > 0) {
+        html += '<div class="detail-files"><h3>Dosyalar (' + lead.file_urls.length + ')</h3>';
+        for (var i = 0; i < lead.file_urls.length; i++) {
+          var url = lead.file_urls[i];
+          var fname = url.split('/').pop();
+          html += '<a class="detail-file-item" href="' + url + '" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>' + escapeHtml(fname) + '</a>';
+        }
+        html += '</div>';
+      }
+
+      modalTitle.textContent = lead.full_name;
+      modalBody.innerHTML = html;
+      modalOverlay.classList.add('open');
+    }
+
+    // ---- Close Modal ----
+    document.getElementById('modalClose').addEventListener('click', function () {
+      modalOverlay.classList.remove('open');
+    });
+    modalOverlay.addEventListener('click', function (e) {
+      if (e.target === modalOverlay) modalOverlay.classList.remove('open');
+    });
+
+    // ---- Filters ----
+    filterType.addEventListener('change', renderTable);
+    searchInput.addEventListener('input', renderTable);
+
+    // ---- Utils ----
+    function escapeHtml(str) {
+      if (!str) return '';
+      var div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ---- Init ----
+    loadLeads();
+  </script>
+</body>
+</html>

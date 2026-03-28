@@ -82,3 +82,8 @@ def list_leads(
 @app.get("/", response_class=FileResponse)
 def serve_frontend():
     return FileResponse(str(FRONTEND_DIR / "index.html"))
+
+
+@app.get("/admin", response_class=FileResponse)
+def serve_admin():
+    return FileResponse(str(FRONTEND_DIR / "admin.html"))
