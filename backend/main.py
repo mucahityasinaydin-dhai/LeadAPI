@@ -1,10 +1,12 @@
 from pathlib import Path
+from uuid import uuid4
 
 from typing import List, Optional
 
-from fastapi import FastAPI, Depends, Query
+from fastapi import FastAPI, Depends, Query, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from database import engine, get_db, Base
@@ -14,6 +16,8 @@ from schemas import LeadCaptureRequest, LeadCaptureResponse
 Base.metadata.create_all(bind=engine)
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+UPLOADS_DIR = Path(__file__).resolve().parent / "uploads"
+UPLOADS_DIR.mkdir(exist_ok=True)
 
 app = FastAPI(
     title="LeadAPI",
@@ -27,6 +31,27 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Serve uploaded files at /uploads/filename
+app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+
+
+@app.post("/api/v1/upload")
+async def upload_files(files: List[UploadFile] = File(...)):
+    saved = []
+    for f in files:
+        ext = Path(f.filename).suffix.lower() if f.filename else ""
+        unique_name = uuid4().hex[:12] + ext
+        dest = UPLOADS_DIR / unique_name
+        content = await f.read()
+        dest.write_bytes(content)
+        saved.append({
+            "original_name": f.filename,
+            "stored_name": unique_name,
+            "url": "/uploads/" + unique_name,
+            "size": len(content),
+        })
+    return {"files": saved}
 
 
 @app.post("/api/v1/leads/capture", response_model=LeadCaptureResponse, status_code=201)

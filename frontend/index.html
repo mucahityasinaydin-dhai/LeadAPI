@@ -461,6 +461,7 @@
 
   <script>
     var API_URL = '/api/v1/leads/capture';
+    var UPLOAD_URL = '/api/v1/upload';
     var CLINIC_ID = 'demo_clinic_001';
 
     var form        = document.getElementById('leadForm');
@@ -580,24 +581,44 @@
       if (!phone)      { document.getElementById('grpPhone').classList.add('has-error'); valid = false; }
       if (!valid) return;
 
-      var fileNames = [];
-      for (var i = 0; i < selectedFiles.length; i++) fileNames.push(selectedFiles[i].name);
-
-      var payload = {
-        clinic_id: CLINIC_ID,
-        clinic_type: clinicType,
-        full_name: fullName,
-        phone: phone
-      };
-      if (notes) payload.notes = notes;
-      if (fileNames.length > 0) payload.file_urls = fileNames;
-
       setLoading(true);
 
-      fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+      // Step 1: Upload files (if any), then create lead
+      var uploadPromise;
+      if (selectedFiles.length > 0) {
+        var formData = new FormData();
+        for (var i = 0; i < selectedFiles.length; i++) {
+          formData.append('files', selectedFiles[i]);
+        }
+        uploadPromise = fetch(UPLOAD_URL, { method: 'POST', body: formData })
+          .then(function (res) {
+            if (!res.ok) throw new Error('Dosya yuklenemedi');
+            return res.json();
+          })
+          .then(function (data) {
+            return data.files.map(function (f) { return f.url; });
+          });
+      } else {
+        uploadPromise = Promise.resolve([]);
+      }
+
+      // Step 2: Create lead with uploaded file URLs
+      uploadPromise
+      .then(function (fileUrls) {
+        var payload = {
+          clinic_id: CLINIC_ID,
+          clinic_type: clinicType,
+          full_name: fullName,
+          phone: phone
+        };
+        if (notes) payload.notes = notes;
+        if (fileUrls.length > 0) payload.file_urls = fileUrls;
+
+        return fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
       })
       .then(function (res) {
         if (!res.ok) return res.json().then(function (err) { throw err; });
@@ -614,6 +635,8 @@
         if (err && err.detail) {
           if (typeof err.detail === 'string') detail = err.detail;
           else if (Array.isArray(err.detail)) detail = err.detail.map(function (e) { return e.msg; }).join(', ');
+        } else if (err && err.message) {
+          detail = err.message;
         }
         showMsg('error', detail);
       })
