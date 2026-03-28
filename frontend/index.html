@@ -464,18 +464,58 @@
     var UPLOAD_URL = '/api/v1/upload';
     var CLINIC_ID = 'demo_clinic_001';
 
+    var TYPE_LABELS = {
+      hair: 'Sac Ekimi Klinigi',
+      dental: 'Dis Klinigi',
+      aesthetic: 'Estetik Cerrahi Klinigi',
+      eye: 'Goz Sagligi Klinigi',
+      other: 'Saglik Klinigi'
+    };
+
     var form        = document.getElementById('leadForm');
     var submitBtn   = document.getElementById('submitBtn');
     var msgBox      = document.getElementById('msgBox');
     var fileInput   = document.getElementById('fileInput');
     var uploadArea  = document.getElementById('uploadArea');
     var fileListEl  = document.getElementById('fileList');
+    var clinicSelect = document.getElementById('clinicType');
+    var grpClinicType = document.getElementById('grpClinicType');
+    var headerTitle = document.querySelector('.header h1');
 
     var selectedFiles = [];
 
+    /* ===== URL CONFIG: ?type=dental or ?type=dental,aesthetic ===== */
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var typeParam = params.get('type');
+      var nameParam = params.get('name');
+
+      if (!typeParam) return; // no param = show all (default)
+
+      var types = typeParam.split(',').map(function (t) { return t.trim().toLowerCase(); });
+
+      if (types.length === 1) {
+        // --- Tek brans: dropdown gizle, sabitle ---
+        clinicSelect.value = types[0];
+        grpClinicType.style.display = 'none';
+        headerTitle.textContent = nameParam || TYPE_LABELS[types[0]] || 'Saglik Klinigi';
+      } else {
+        // --- Multi-disiplin: sadece ilgili branslar gosterilsin ---
+        var allOptions = clinicSelect.querySelectorAll('option');
+        for (var i = 0; i < allOptions.length; i++) {
+          var opt = allOptions[i];
+          if (opt.value === '' || opt.disabled) continue; // placeholder kalsin
+          if (types.indexOf(opt.value) === -1) {
+            opt.remove();
+          }
+        }
+        headerTitle.textContent = nameParam || 'Saglik Klinigi';
+      }
+    })();
+
     /* ===== INLINE VALIDATION — clear errors on interact ===== */
-    document.getElementById('clinicType').addEventListener('change', function () {
-      document.getElementById('grpClinicType').classList.remove('has-error');
+    clinicSelect.addEventListener('change', function () {
+      grpClinicType.classList.remove('has-error');
     });
     document.getElementById('fullName').addEventListener('input', function () {
       document.getElementById('grpFullName').classList.remove('has-error');
