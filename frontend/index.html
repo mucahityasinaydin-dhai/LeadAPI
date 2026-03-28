@@ -339,6 +339,25 @@
 
     .msg svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
 
+    /* ========== PREFILL BANNER ========== */
+    .prefill-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: #1E40AF;
+      line-height: 1.5;
+      animation: slideIn 0.25s ease;
+    }
+
+    .prefill-banner.show { display: flex; }
+    .prefill-banner svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; color: #3B82F6; }
+
     /* ========== FOOTER ========== */
     .footer {
       text-align: center;
@@ -386,6 +405,14 @@
 
       <!-- ===== FORM ===== -->
       <form id="leadForm" novalidate>
+
+        <!-- Prefill Banner -->
+        <div class="prefill-banner" id="prefillBanner">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/>
+          </svg>
+          <span>Bilgileriniz konusmanizdan aktarildi. Lutfen kontrol edip gonderin.</span>
+        </div>
 
         <!-- Clinic Type -->
         <div class="form-group" id="grpClinicType">
@@ -484,34 +511,53 @@
 
     var selectedFiles = [];
 
-    /* ===== URL CONFIG: ?type=dental or ?type=dental,aesthetic ===== */
+    /* ===== URL CONFIG: ?type=dental&name=Klinik+Adi&fullname=Ahmet&phone=555&notes=Implant ===== */
+    var prefilled = false;
     (function () {
       var params = new URLSearchParams(window.location.search);
       var typeParam = params.get('type');
       var nameParam = params.get('name');
 
-      if (!typeParam) return; // no param = show all (default)
+      // Clinic ID override
+      if (params.get('clinic_id')) CLINIC_ID = params.get('clinic_id');
 
-      var types = typeParam.split(',').map(function (t) { return t.trim().toLowerCase(); });
+      // Clinic type config
+      if (typeParam) {
+        var types = typeParam.split(',').map(function (t) { return t.trim().toLowerCase(); });
 
-      if (types.length === 1) {
-        // --- Tek brans: dropdown gizle, sabitle ---
-        clinicSelect.value = types[0];
-        grpClinicType.style.display = 'none';
-        headerTitle.textContent = nameParam || TYPE_LABELS[types[0]] || 'Saglik Klinigi';
-      } else {
-        // --- Multi-disiplin: sadece ilgili branslar gosterilsin ---
-        var allOptions = clinicSelect.querySelectorAll('option');
-        for (var i = 0; i < allOptions.length; i++) {
-          var opt = allOptions[i];
-          if (opt.value === '' || opt.disabled) continue; // placeholder kalsin
-          if (types.indexOf(opt.value) === -1) {
-            opt.remove();
+        if (types.length === 1) {
+          clinicSelect.value = types[0];
+          grpClinicType.style.display = 'none';
+          headerTitle.textContent = nameParam || TYPE_LABELS[types[0]] || 'Saglik Klinigi';
+        } else {
+          var allOptions = clinicSelect.querySelectorAll('option');
+          for (var i = 0; i < allOptions.length; i++) {
+            var opt = allOptions[i];
+            if (opt.value === '' || opt.disabled) continue;
+            if (types.indexOf(opt.value) === -1) opt.remove();
           }
+          headerTitle.textContent = nameParam || 'Saglik Klinigi';
         }
-        headerTitle.textContent = nameParam || 'Saglik Klinigi';
+      } else if (nameParam) {
+        headerTitle.textContent = nameParam;
       }
+
+      // Pre-fill form fields from URL (LLM handoff)
+      var fullnameParam = params.get('fullname');
+      var phoneParam    = params.get('phone');
+      var notesParam    = params.get('notes');
+
+      if (fullnameParam) document.getElementById('fullName').value = fullnameParam;
+      if (phoneParam)    document.getElementById('phone').value = phoneParam;
+      if (notesParam)    document.getElementById('notes').value = notesParam;
+
+      if (fullnameParam || phoneParam) prefilled = true;
     })();
+
+    /* ===== PREFILL BANNER ===== */
+    if (prefilled) {
+      document.getElementById('prefillBanner').classList.add('show');
+    }
 
     /* ===== INLINE VALIDATION — clear errors on interact ===== */
     clinicSelect.addEventListener('change', function () {
